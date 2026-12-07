@@ -16,10 +16,16 @@ function sair(int $codigo, string $msg = ''): void {
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') sair(405);
 
+/* Configuração: 1) variáveis de ambiente (Easypanel/Docker) ou 2) api/config.php (hospedagem comum) */
 $config = __DIR__ . '/config.php';
-if (!is_file($config)) sair(500, 'config.php ausente');
-require $config;
-if (!defined('META_PIXEL_ID') || !defined('META_TOKEN') || META_TOKEN === '') sair(500, 'config incompleta');
+if (is_file($config)) require $config;
+foreach (['META_PIXEL_ID' => '1334903205155707', 'META_TOKEN' => '', 'META_API_VERSION' => 'v24.0', 'META_TEST_CODE' => ''] as $nome => $padrao) {
+    if (!defined($nome)) {
+        $valor = getenv($nome);
+        define($nome, ($valor === false || $valor === '') ? $padrao : $valor);
+    }
+}
+if (META_TOKEN === '') sair(500, 'META_TOKEN não configurado');
 
 $entrada = json_decode((string) file_get_contents('php://input', false, null, 0, 8192), true);
 if (!is_array($entrada)) sair(400);

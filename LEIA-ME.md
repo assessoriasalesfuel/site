@@ -49,3 +49,11 @@ Testar: Gerenciador de Eventos → Testar eventos → copie o código (ex.: TEST
 ## Publicar na Hostinger
 Envie para `public_html`: `index.html`, `termos-de-uso.html`, `politica-de-privacidade.html`, `style.css`, `script.js`, `rastreamento.js` e as pastas `assets` e `api`.
 O `api/config.php` (com o token) não está no GitHub: envie esse arquivo direto pelo Gerenciador de Arquivos da Hostinger.
+
+## Publicar na VPS (Easypanel)
+O repositório tem um `Dockerfile` (Apache + PHP). No serviço do Easypanel:
+1. **Fonte → Github:** Repositório `assessoriasalesfuel/site`, Ramo `main`, Caminho de Build `/`.
+2. **Construção:** escolha **Dockerfile** (arquivo `Dockerfile`).
+3. **Ambiente:** `META_TOKEN=<token da API de Conversões>` (opcional: `META_TEST_CODE=TEST12345` durante o teste).
+4. **Domínios:** domínio do site apontando para a porta **80**, com HTTPS.
+5. **Implantar.** A cada `git push`, clique em Implantar de novo (ou ative o deploy automático).
