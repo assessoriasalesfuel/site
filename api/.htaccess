@@ -1,0 +1,5 @@
+# Ninguém acessa os arquivos de configuração pelo navegador
+<FilesMatch "^config(\.exemplo)?\.php$">
+  Require all denied
+</FilesMatch>
+Options -Indexes

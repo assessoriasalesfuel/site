@@ -32,6 +32,24 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const linkWhats = (msg) => `https://wa.me/${CONFIG.numero}?text=${encodeURIComponent(msg || CONFIG.mensagem)}`;
 $$(".js-whatsapp").forEach((a) => { a.href = linkWhats(a.dataset.msg); });
 
+/* ---------- Rastreamento (Meta): contatos e interesse ---------- */
+const rastrear = (evento, dados) => { if (typeof window.rastrear === "function") window.rastrear(evento, dados); };
+// Contact: cada botão de WhatsApp diz de onde veio o clique (topo, passos ou chamada final)
+$$(".js-whatsapp").forEach((a) => {
+  const local = a.closest(".hero") ? "WhatsApp - topo" : a.closest(".steps__cta") ? "WhatsApp - como funciona" : "WhatsApp - chamada final";
+  a.addEventListener("click", () => rastrear("Contact", { content_name: local }));
+});
+$$('a[href^="tel:"]').forEach((a) => a.addEventListener("click", () => rastrear("Contact", { content_name: "Telefone - rodapé" })));
+$$('a[href^="mailto:"]').forEach((a) => a.addEventListener("click", () => rastrear("Contact", { content_name: "E-mail - rodapé" })));
+// ViewContent: uma vez, quando a pessoa chega em "Como funciona"
+const secaoComo = $("#como-funciona");
+if (secaoComo && "IntersectionObserver" in window) {
+  const obsComo = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) { rastrear("ViewContent", { content_name: "Como funciona" }); obsComo.disconnect(); }
+  }, { threshold: 0.25 });
+  obsComo.observe(secaoComo);
+}
+
 /* ---------- Telefone formatado: (85) 99654-3228 ---------- */
 const dig = CONFIG.numero.replace(/\D/g, "").replace(/^55/, "");
 if (dig.length >= 10) {

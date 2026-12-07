@@ -1,3 +1,6 @@
+# Token da API de Conversões do Meta (segredo: nunca enviar ao GitHub)
+api/config.php
+
 # Configurações locais do editor/assistente
 .claude/
 

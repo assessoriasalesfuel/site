@@ -5,6 +5,9 @@
 - `termos-de-uso.html` e `politica-de-privacidade.html` — documentos legais (modelos: vale revisar com um advogado)
 - `style.css` — visual (cores no topo, em `:root`). Base pensada para celular.
 - `script.js` — WhatsApp, tipos de negócio da seção "Para quem é" e animações
+- `rastreamento.js` — Meta Pixel (ID 1334903205155707) + envio dos eventos para a API de Conversões
+- `api/meta.php` — API de Conversões do Meta (roda no servidor, com PHP)
+- `api/config.php` — **token secreto** do Meta. Não vai para o GitHub; modelo em `api/config.exemplo.php`
 - `assets/` — logos, favicon, foto de perfil, vídeo do topo e capa
 - `fonte-video/` — arquivos para gerar o vídeo do topo (NÃO precisa ir para a hospedagem)
 
@@ -33,5 +36,16 @@ Animação em `fonte-video/intro.html` (roteiro no topo do arquivo).
 ## Testar no computador
 Na pasta do site: `python -m http.server 5510` e abra http://localhost:5510
 
+## Rastreamento (Meta)
+Eventos enviados pelo navegador (Pixel) e pelo servidor (API de Conversões), com o mesmo ID para não contar duas vezes:
+- **PageView** — toda página aberta
+- **ViewContent** — chegou na seção "Como funciona"
+- **Contact** — clique em WhatsApp (topo, como funciona ou chamada final), telefone ou e-mail. O local do clique vai em `content_name`.
+
+No computador (localhost) só o Pixel funciona; a API de Conversões só roda no site publicado (HTTPS + PHP).
+
+Testar: Gerenciador de Eventos → Testar eventos → copie o código (ex.: TEST12345), cole em `META_TEST_CODE` no `api/config.php` da hospedagem, navegue no site e confira os eventos chegando como "Navegador" e "Servidor". Depois apague o código.
+
 ## Publicar na Hostinger
-Envie `index.html`, `termos-de-uso.html`, `politica-de-privacidade.html`, `style.css`, `script.js` e a pasta `assets` para `public_html`.
+Envie para `public_html`: `index.html`, `termos-de-uso.html`, `politica-de-privacidade.html`, `style.css`, `script.js`, `rastreamento.js` e as pastas `assets` e `api`.
+O `api/config.php` (com o token) não está no GitHub: envie esse arquivo direto pelo Gerenciador de Arquivos da Hostinger.
