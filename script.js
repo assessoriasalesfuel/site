@@ -180,11 +180,33 @@ faqs.forEach((d) => $("summary", d).addEventListener("click", (e) => {
   animar(d, abrir);
 }));
 
-/* ---------- Vídeo: sem som; pausa fora da tela ---------- */
+/* ---------- Vídeo: começa sozinho (também no celular), sem som; pausa fora da tela ----------
+   Celulares só deixam o vídeo tocar sozinho se ele estiver sem som e "inline".
+   Mesmo assim, alguns bloqueiam (iPhone em Economia de Energia, Android com economia de dados,
+   navegador interno do Instagram/Facebook). Por isso: tenta ao carregar, tenta de novo quando
+   os dados chegam e, se ainda estiver bloqueado, começa no primeiro toque ou rolagem da pessoa. */
 $$(".js-video").forEach((v) => {
-  v.muted = true;
+  v.muted = true; v.defaultMuted = true; v.playsInline = true;
+  v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+  let visivel = true;
+  const tocar = () => { if (visivel && v.paused) { const p = v.play(); if (p) p.catch(() => {}); } };
+
+  tocar();
+  ["loadedmetadata", "loadeddata", "canplay"].forEach((ev) => v.addEventListener(ev, tocar));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tocar(); });
+
+  // Se o aparelho bloqueou o autoplay, o primeiro gesto da pessoa (tocar, rolar, clicar) libera o vídeo
+  const gestos = ["touchstart", "touchend", "pointerdown", "click", "scroll", "keydown"];
+  const liberar = () => {
+    if (!v.paused) { gestos.forEach((g) => window.removeEventListener(g, liberar)); return; }
+    const p = v.play(); // dentro do gesto: o aparelho autoriza o vídeo de vez
+    if (p) p.then(() => { gestos.forEach((g) => window.removeEventListener(g, liberar)); if (!visivel) v.pause(); }).catch(() => {});
+  };
+  gestos.forEach((g) => window.addEventListener(g, liberar, { passive: true }));
+  v.addEventListener("click", tocar);
+
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.2 }).observe(v);
+    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) tocar(); else v.pause(); }, { threshold: 0.2 }).observe(v);
   }
 });
 
